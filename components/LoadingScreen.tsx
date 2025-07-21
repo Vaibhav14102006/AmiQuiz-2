@@ -77,7 +77,6 @@ export default function LoadingScreen() {
         </div>
 
         <p className="text-secondary text-lg animate-fade-in">Loading your educational experience...</p>
-        <p className="text-accent text-sm mt-2 animate-fade-in">✨ Demo mode with sample data available</p>
 
         {/* Loading bar */}
         <div className="mt-8 w-64 mx-auto">

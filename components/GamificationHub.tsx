@@ -27,6 +27,7 @@ import {
   Shield,
   Sparkles
 } from 'lucide-react';
+import AppContext from "@/app";
 
 interface Achievement {
   id: string;
@@ -85,156 +86,17 @@ const GamificationHub: React.FC = () => {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [userStats, setUserStats] = useState({
-    level: 15,
-    xp: 12500,
-    totalXp: 25000,
-    achievements: 23,
-    streak: 7,
-    rank: 12,
-    coins: 450
+    level: 1,
+    xp: 0,
+    totalXp: 1000,
+    achievements: 0,
+    streak: 0,
+    rank: 0,
+    coins: 0
   });
 
   useEffect(() => {
-    // Mock achievements
-    const mockAchievements: Achievement[] = [
-      {
-        id: '1',
-        title: 'Quiz Master',
-        description: 'Complete 50 quizzes with 90%+ accuracy',
-        icon: '🎯',
-        category: 'quiz',
-        rarity: 'epic',
-        xpReward: 500,
-        isUnlocked: true,
-        progress: 50,
-        maxProgress: 50,
-        unlockedAt: new Date(Date.now() - 86400000)
-      },
-      {
-        id: '2',
-        title: 'Study Streak',
-        description: 'Study for 7 consecutive days',
-        icon: '🔥',
-        category: 'streak',
-        rarity: 'rare',
-        xpReward: 300,
-        isUnlocked: true,
-        progress: 7,
-        maxProgress: 7,
-        unlockedAt: new Date(Date.now() - 172800000)
-      },
-      {
-        id: '3',
-        title: 'Math Genius',
-        description: 'Achieve 95%+ in 10 math quizzes',
-        icon: '🧮',
-        category: 'mastery',
-        rarity: 'legendary',
-        xpReward: 1000,
-        isUnlocked: false,
-        progress: 7,
-        maxProgress: 10
-      },
-      {
-        id: '4',
-        title: 'Team Player',
-        description: 'Participate in 5 study group sessions',
-        icon: '👥',
-        category: 'social',
-        rarity: 'common',
-        xpReward: 150,
-        isUnlocked: false,
-        progress: 3,
-        maxProgress: 5
-      }
-    ];
-    setAchievements(mockAchievements);
-
-    // Mock rewards
-    const mockRewards: Reward[] = [
-      {
-        id: '1',
-        name: 'Golden Badge',
-        description: 'Exclusive golden badge for top performers',
-        type: 'badge',
-        rarity: 'legendary',
-        isUnlocked: false,
-        icon: '🏆',
-        xpCost: 5000
-      },
-      {
-        id: '2',
-        name: 'Study Boost',
-        description: '2x XP for 24 hours',
-        type: 'powerup',
-        rarity: 'rare',
-        isUnlocked: true,
-        icon: '⚡',
-        xpCost: 1000
-      },
-      {
-        id: '3',
-        name: 'Custom Avatar',
-        description: 'Unlock premium avatar customization',
-        type: 'feature',
-        rarity: 'epic',
-        isUnlocked: false,
-        icon: '👤',
-        xpCost: 3000
-      }
-    ];
-    setRewards(mockRewards);
-
-    // Mock leaderboard
-    const mockLeaderboard: LeaderboardEntry[] = [
-      { id: '1', name: 'Alice Johnson', avatar: '/alice.jpg', rank: 1, xp: 25000, level: 20, achievements: 35, streak: 15, isCurrentUser: false },
-      { id: '2', name: 'Bob Smith', avatar: '/bob.jpg', rank: 2, xp: 22000, level: 18, achievements: 28, streak: 12, isCurrentUser: false },
-      { id: '3', name: 'You', avatar: '/current.jpg', rank: 3, xp: 20000, level: 15, achievements: 23, streak: 7, isCurrentUser: true },
-      { id: '4', name: 'Carol Davis', avatar: '/carol.jpg', rank: 4, xp: 18000, level: 14, achievements: 20, streak: 5, isCurrentUser: false },
-      { id: '5', name: 'David Wilson', avatar: '/david.jpg', rank: 5, xp: 16000, level: 13, achievements: 18, streak: 8, isCurrentUser: false }
-    ];
-    setLeaderboard(mockLeaderboard);
-
-    // Mock challenges
-    const mockChallenges: Challenge[] = [
-      {
-        id: '1',
-        title: 'Daily Study Challenge',
-        description: 'Study for 2 hours today',
-        type: 'daily',
-        xpReward: 100,
-        progress: 1.5,
-        maxProgress: 2,
-        isCompleted: false,
-        expiresAt: new Date(Date.now() + 86400000),
-        participants: 45
-      },
-      {
-        id: '2',
-        title: 'Weekly Quiz Master',
-        description: 'Complete 10 quizzes this week',
-        type: 'weekly',
-        xpReward: 500,
-        progress: 7,
-        maxProgress: 10,
-        isCompleted: false,
-        expiresAt: new Date(Date.now() + 604800000),
-        participants: 23
-      },
-      {
-        id: '3',
-        title: 'Math Marathon',
-        description: 'Solve 50 math problems',
-        type: 'special',
-        xpReward: 1000,
-        progress: 35,
-        maxProgress: 50,
-        isCompleted: false,
-        expiresAt: new Date(Date.now() + 2592000000),
-        participants: 12
-      }
-    ];
-    setChallenges(mockChallenges);
+    // In a real application, you would fetch this data from a server.
   }, []);
 
   const getRarityColor = (rarity: string) => {

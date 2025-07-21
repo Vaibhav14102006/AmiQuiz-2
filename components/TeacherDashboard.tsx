@@ -11,6 +11,8 @@ import ReportDownload from './ReportDownload';
 import AuditLog from './AuditLog';
 import DeviceInfo from './DeviceInfo';
 import ChatPanel from './ChatPanel';
+import { db } from "../lib/firebase"
+import { collection, addDoc, getDocs, query, where, deleteDoc, doc, updateDoc } from "firebase/firestore"
 
 interface TeacherDashboardProps {
   onLogout: () => void
@@ -31,43 +33,50 @@ export default function TeacherDashboard({ onLogout, onStartQuiz }: TeacherDashb
     activeStudents: 0,
   })
 
+  // Fetch quizzes from Firestore when component mounts
   useEffect(() => {
     if (!currentUser) return
+    
+    const fetchQuizzes = async () => {
+      const quizzesRef = collection(db, "quizzes")
+      const q = query(quizzesRef, where("createdBy", "==", currentUser.uid))
+      const querySnapshot = await getDocs(q)
+      const fetchedQuizzes = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      setQuizzes(fetchedQuizzes)
+    }
 
-    // Calculate stats
-    const teacherQuizzes = quizzes.filter((q) => q.createdBy === currentUser.id)
-    const totalAttempts = teacherQuizzes.reduce((sum, quiz) => sum + quiz.attempts.length, 0)
-    const totalScore = teacherQuizzes.reduce(
-      (sum, quiz) => sum + quiz.attempts.reduce((quizSum, attempt) => quizSum + attempt.score, 0),
-      0,
-    )
-    const uniqueStudents = new Set(
-      teacherQuizzes.flatMap((quiz) => quiz.attempts.map((attempt) => attempt.studentName)),
-    ).size
+    fetchQuizzes()
+  }, [currentUser])
 
-    setStats({
-      totalQuizzes: teacherQuizzes.length,
-      totalAttempts,
-      averageScore: totalAttempts > 0 ? Math.round((totalScore / totalAttempts) * 100) / 100 : 0,
-      activeStudents: uniqueStudents,
-    })
-  }, [quizzes, currentUser])
+  const handleQuizSave = async (quiz: any) => {
+    try {
+      // Add the quiz to Firestore
+      const quizzesRef = collection(db, "quizzes")
+      const docRef = await addDoc(quizzesRef, quiz)
+      
+      // Update local state
+      const quizWithId = { ...quiz, id: docRef.id }
+      setQuizzes([...quizzes, quizWithId])
 
-  const handleQuizSave = (quiz: any) => {
-    const updatedQuizzes = [...quizzes, quiz]
-    setQuizzes(updatedQuizzes)
-    localStorage.setItem("allQuizzes", JSON.stringify(updatedQuizzes))
-
-    setSuccessMessage("Quiz created successfully! 🎉")
-    setShowSuccess(true)
-    setTimeout(() => setShowSuccess(false), 4000)
+      setSuccessMessage("Quiz created successfully! 🎉")
+      setShowSuccess(true)
+      setTimeout(() => setShowSuccess(false), 4000)
+    } catch (error) {
+      console.error("Error saving quiz:", error)
+      setSuccessMessage("Error creating quiz. Please try again.")
+      setShowSuccess(true)
+      setTimeout(() => setShowSuccess(false), 4000)
+    }
   }
 
   const handleQuickCreateQuiz = () => {
     const quickQuiz = {
       id: `quick-quiz-${Date.now()}`,
       title: "Quick Test Quiz",
-      description: "A simple test quiz for demonstration",
+      description: "A simple test quiz.",
       subject: "Computer Science",
       startTime: new Date().toISOString(),
       endTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24 hours from now
@@ -84,9 +93,9 @@ export default function TeacherDashboard({ onLogout, onStartQuiz }: TeacherDashb
       totalQuestions: 2,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      createdBy: currentUser?.id || "demo_teacher",
-      teacherId: currentUser?.teacherId || currentUser?.id || "TEACH001",
-      teacherName: currentUser?.name || "Demo Teacher",
+      createdBy: currentUser?.uid,
+      teacherId: currentUser?.teacherId || currentUser?.uid,
+      teacherName: currentUser?.name,
       quizCode: "QUICK" + Math.random().toString(36).substring(2, 6).toUpperCase(),
       questions: [
         {
@@ -282,7 +291,7 @@ function QuizManagement() {
   if (!currentUser) return null
 
   const teacherQuizzes = quizzes
-    .filter((q) => q.createdBy === currentUser.id)
+    .filter((q) => q.createdBy === currentUser.uid)
     .filter(
       (q) =>
         q.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -301,16 +310,37 @@ function QuizManagement() {
       }
     })
 
-  const handleDeleteQuiz = (quizId: string) => {
-    const updatedQuizzes = quizzes.filter((q) => q.id !== quizId)
-    setQuizzes(updatedQuizzes)
-    localStorage.setItem("allQuizzes", JSON.stringify(updatedQuizzes))
+  const handleDeleteQuiz = async (quizId: string) => {
+    try {
+      // Delete from Firestore
+      await deleteDoc(doc(db, "quizzes", quizId))
+      
+      // Update local state
+      const updatedQuizzes = quizzes.filter((q) => q.id !== quizId)
+      setQuizzes(updatedQuizzes)
+    } catch (error) {
+      console.error("Error deleting quiz:", error)
+    }
   }
 
-  const handleToggleLive = (quizId: string) => {
-    const updatedQuizzes = quizzes.map((q) => (q.id === quizId ? { ...q, isLive: !q.isLive } : q))
-    setQuizzes(updatedQuizzes)
-    localStorage.setItem("allQuizzes", JSON.stringify(updatedQuizzes))
+  const handleToggleLive = async (quizId: string) => {
+    try {
+      const quizToUpdate = quizzes.find(q => q.id === quizId)
+      if (!quizToUpdate) return
+
+      // Update in Firestore
+      await updateDoc(doc(db, "quizzes", quizId), {
+        isLive: !quizToUpdate.isLive
+      })
+
+      // Update local state
+      const updatedQuizzes = quizzes.map((q) => 
+        q.id === quizId ? { ...q, isLive: !q.isLive } : q
+      )
+      setQuizzes(updatedQuizzes)
+    } catch (error) {
+      console.error("Error updating quiz:", error)
+    }
   }
 
   return (

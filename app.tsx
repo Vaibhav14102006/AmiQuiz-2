@@ -14,138 +14,7 @@ import ThemeProvider from "./components/ThemeProvider"
 
 import { Button } from "@/components/ui/button"
 import CustomCursor from "./components/CustomCursor"
-
-// Demo credentials and sample data
-import { mockQuizzes, mockQuizResults } from './lib/mockQuizData'
-
-const DEMO_QUIZZES = [
-  {
-    id: "mathematics-quiz-2024",
-    title: "Advanced Mathematics Assessment",
-    description: "Comprehensive test covering calculus, algebra, and geometry",
-    subject: "Mathematics",
-    startTime: "2024-01-15T09:00:00",
-    endTime: "2024-01-15T11:00:00",
-    timeLimit: 60,
-    targetAudience: ["Specific Programme"],
-    programme: ["B.Tech"],
-    branch: ["Computer Science", "Mechanical Engineering"],
-    semester: ["3", "4"],
-    year: ["2024"],
-    section: ["A", "B"],
-    group: [],
-    isLive: true,
-    totalMarks: 100,
-    totalQuestions: 25,
-    createdAt: "2024-01-15T10:00:00.000Z",
-    updatedAt: "2024-01-15T10:00:00.000Z",
-    createdBy: "demo_teacher",
-    teacherId: "TEACH001",
-    teacherName: "Prof. Sarah Johnson",
-    quizCode: "MATH01",
-    questions: mockQuizzes[0].questions,
-    attempts: [
-      {
-        id: "attempt-1",
-        studentName: "Alex Chen",
-        score: 85,
-        totalQuestions: 25,
-        timeSpent: 2400,
-        completedAt: "2024-01-16T14:30:00.000Z",
-        answers: mockQuizResults[0].questionStates.map((state, index) => ({
-          questionId: `q${index + 1}`,
-          selectedAnswer: state.selectedAnswer,
-          isCorrect: state.selectedAnswer === mockQuizzes[0].questions[index].correctAnswer,
-          timeSpent: state.timeSpent
-        }))
-      }
-    ]
-  },
-  {
-    id: "computer-science-quiz-2024",
-    title: "Computer Science Fundamentals",
-    description: "Comprehensive test covering programming, algorithms, and computer architecture",
-    subject: "Computer Science",
-    startTime: "2024-01-16T10:00:00",
-    endTime: "2024-01-16T12:00:00",
-    timeLimit: 60,
-    targetAudience: ["Specific Programme"],
-    programme: ["B.Tech"],
-    branch: ["Computer Science"],
-    semester: ["3", "4"],
-    year: ["2024"],
-    section: ["A", "B"],
-    group: [],
-    isLive: true,
-    totalMarks: 100,
-    totalQuestions: 25,
-    createdAt: "2024-01-16T09:00:00.000Z",
-    updatedAt: "2024-01-16T09:00:00.000Z",
-    createdBy: "demo_teacher_2",
-    teacherId: "TEACH002",
-    teacherName: "Prof. Michael Brown",
-    quizCode: "CS01",
-    questions: mockQuizzes[1].questions,
-    attempts: [
-      {
-        id: "attempt-2",
-        studentName: "Jane Smith",
-        score: 92,
-        totalQuestions: 25,
-        timeSpent: 2800,
-        completedAt: "2024-01-17T14:20:00.000Z",
-        answers: mockQuizResults[1].questionStates.map((state, index) => ({
-          questionId: `q${index + 1}`,
-          selectedAnswer: state.selectedAnswer,
-          isCorrect: state.selectedAnswer === mockQuizzes[1].questions[index].correctAnswer,
-          timeSpent: state.timeSpent
-        }))
-      }
-    ]
-  },
-  {
-    id: "chemistry-quiz-2024",
-    title: "Chemistry Fundamentals",
-    description: "Comprehensive test covering organic chemistry, periodic table, and chemical reactions",
-    subject: "Chemistry",
-    startTime: "2024-01-17T14:00:00",
-    endTime: "2024-01-17T16:00:00",
-    timeLimit: 60,
-    targetAudience: ["Specific Programme"],
-    programme: ["B.Tech"],
-    branch: ["Chemical Engineering", "Biotechnology"],
-    semester: ["3", "4"],
-    year: ["2024"],
-    section: ["A", "B"],
-    group: [],
-    isLive: true,
-    totalMarks: 100,
-    totalQuestions: 25,
-    createdAt: "2024-01-17T13:00:00.000Z",
-    updatedAt: "2024-01-17T13:00:00.000Z",
-    createdBy: "demo_teacher_3",
-    teacherId: "TEACH003",
-    teacherName: "Prof. Emily Davis",
-    quizCode: "CHEM01",
-    questions: mockQuizzes[2].questions,
-    attempts: [
-      {
-        id: "attempt-3",
-        studentName: "Mike Johnson",
-        score: 76,
-        totalQuestions: 25,
-        timeSpent: 3200,
-        completedAt: "2024-01-18T09:15:00.000Z",
-        answers: mockQuizResults[2].questionStates.map((state, index) => ({
-          questionId: `q${index + 1}`,
-          selectedAnswer: state.selectedAnswer,
-          isCorrect: state.selectedAnswer === mockQuizzes[2].questions[index].correctAnswer,
-          timeSpent: state.timeSpent
-        }))
-      }
-    ]
-  }
-]
+import { Quiz, Question, StudentAnswer, QuizAttempt } from "./types/quiz"
 
 type UserRole = "teacher" | "student" | null
 type AppState = "auth" | "roleSelect" | "dashboard" | "quizTaking" | "quizResults"
@@ -155,81 +24,33 @@ interface User {
   name: string
   email: string
   role: UserRole
-  isDemo?: boolean
-  // Student fields
-  studentId?: string
-  programme?: string
-  branch?: string
-  semester?: string
-  year?: string
-  section?: string
+}
+
+interface Student extends User {
+  role: "student"
+  studentId: string
+  programme: string
+  branch: string
+  semester: string
+  year: string
+  section: string
   group?: string
-  // Teacher fields
-  teacherId?: string
-  department?: string
-  qualification?: string
-  experience?: string
 }
 
-interface Question {
-  id: string
-  text: string
-  options: string[]
-  correctAnswer: number
-  explanation?: string
-  points?: number
-  topic?: string
-  difficulty?: 'easy' | 'medium' | 'hard'
-  marks?: number
-}
-
-interface StudentAnswer {
-  questionId: string
-  selectedAnswer: number
-  isCorrect: boolean
-  timeSpent: number
-}
-
-interface QuizAttempt {
-  id: string
-  studentName: string
-  score: number
-  totalQuestions: number
-  timeSpent: number
-  completedAt: string
-  answers: StudentAnswer[]
-}
-
-interface Quiz {
-  id: string
-  title: string
-  description: string
-  subject: string
-  startTime: string
-  endTime: string
-  timeLimit: number
-  targetAudience: string[]
-  programme: string[]
-  branch: string[]
-  semester: string[]
-  year: string[]
-  section: string[]
-  group: string[]
-  isLive: boolean
-  totalMarks: number
-  totalQuestions: number
-  createdAt: string
-  updatedAt: string
-  createdBy: string
+interface Teacher extends User {
+  role: "teacher"
   teacherId: string
-  teacherName: string
-  quizCode: string
-  questions: Question[]
-  attempts: QuizAttempt[]
+  department: string
+  qualification: string
+  experience: string
 }
+
+type AppUser = Student | Teacher
+
+export type { AppUser, Student, Teacher, Quiz, Question, StudentAnswer, QuizAttempt }
 
 interface AppContextType {
-  currentUser: User | null
+  currentUser: AppUser | null
   quizzes: Quiz[]
   setQuizzes: (quizzes: Quiz[]) => void
   currentQuiz: Quiz | null
@@ -248,8 +69,8 @@ export const useApp = () => {
 
 function AppContent() {
   const [appState, setAppState] = useState<AppState>("auth")
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
-  const [quizzes, setQuizzes] = useState<Quiz[]>(DEMO_QUIZZES)
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null)
+  const [quizzes, setQuizzes] = useState<Quiz[]>([])
   const [currentQuiz, setCurrentQuiz] = useState<Quiz | null>(null)
   const [quizResults, setQuizResults] = useState<any>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -260,14 +81,39 @@ function AppContent() {
     document.documentElement.classList.toggle("dark", theme === "dark")
   }, [])
 
-  const handleLogin = (user: User) => {
-    setCurrentUser(user)
-    setAppState("dashboard")
+  const handleLogin = (user: AppUser) => {
+    if (user.role) {
+      setCurrentUser(user)
+      setAppState("dashboard")
+    } else {
+      setCurrentUser(user)
+      setAppState("roleSelect")
+    }
   }
 
-  const handleRoleSelect = (role: UserRole) => {
+  const handleRoleSelect = (role: "student" | "teacher") => {
     if (currentUser) {
-      setCurrentUser({ ...currentUser, role })
+      if (role === "student") {
+        setCurrentUser({
+          ...currentUser,
+          role: "student",
+          studentId: "",
+          programme: "",
+          branch: "",
+          semester: "",
+          year: "",
+          section: "",
+        })
+      } else {
+        setCurrentUser({
+          ...currentUser,
+          role: "teacher",
+          teacherId: "",
+          department: "",
+          qualification: "",
+          experience: "",
+        })
+      }
       setAppState("dashboard")
     }
   }
@@ -327,8 +173,11 @@ function AppContent() {
       {appState === "dashboard" && currentUser && (
         currentUser.role === "teacher" ? (
           <TeacherDashboard onLogout={handleLogout} onStartQuiz={handleStartQuiz} />
-        ) : (
+        ) : currentUser.role === "student" ? (
           <StudentDashboard onLogout={handleLogout} onStartQuiz={handleStartQuiz} />
+        ) : (
+          // If role is missing, force role selection
+          <RoleSelector onRoleSelect={handleRoleSelect} />
         )
       )}
       {appState === "quizTaking" && currentQuiz && (

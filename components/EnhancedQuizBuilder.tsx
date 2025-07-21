@@ -372,6 +372,24 @@ export default function EnhancedQuizBuilder({ onSave, currentUser }: EnhancedQui
               </div>
             </div>
 
+            <div className="space-y-4">
+              <Label>Groups</Label>
+              <div className="grid grid-cols-4 gap-2">
+                {groups.map((group) => (
+                  <div key={group} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={group}
+                      checked={quiz.group.includes(group)}
+                      onCheckedChange={(checked) =>
+                        handleMultiSelectChange("group", group, checked as boolean)
+                      }
+                    />
+                    <Label htmlFor={group}>{group}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="flex justify-between">
               <Button
                 variant="outline"

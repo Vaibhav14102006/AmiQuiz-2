@@ -14,11 +14,10 @@ import ThemeToggle from "./ThemeToggle"
 
 interface LandingPageProps {
   onLogin: (user: any) => void
-  onDemoLogin: (role: "student" | "teacher") => void
   onSwitchToAdvanced: () => void
 }
 
-export default function LandingPage({ onLogin, onDemoLogin, onSwitchToAdvanced }: LandingPageProps) {
+export default function LandingPage({ onLogin, onSwitchToAdvanced }: LandingPageProps) {
   const [activeTab, setActiveTab] = useState("login")
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
@@ -45,7 +44,7 @@ export default function LandingPage({ onLogin, onDemoLogin, onSwitchToAdvanced }
       if (loginForm.email && loginForm.password) {
         const user = {
           id: "user-1",
-          name: "Demo User",
+          name: "User",
           email: loginForm.email,
           role: "student" as const,
           studentId: "STU001",
@@ -116,16 +115,8 @@ export default function LandingPage({ onLogin, onDemoLogin, onSwitchToAdvanced }
     }, 1000)
   }
 
-  const handleDemoLogin = (role: "student" | "teacher") => {
-    onDemoLogin(role)
-    toast({
-      title: "Demo mode activated!",
-      description: `Welcome to AmiQuiz as a ${role}!`,
-    })
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0a0a2a] text-white font-sans">
       {/* Background elements */}
       <div className="absolute top-20 left-20 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
       <div className="absolute top-40 right-20 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
@@ -181,19 +172,11 @@ export default function LandingPage({ onLogin, onDemoLogin, onSwitchToAdvanced }
             <h3 className="text-2xl font-bold text-white mb-6">Try AmiQuiz Now</h3>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
-                onClick={() => handleDemoLogin("student")}
+                onClick={onSwitchToAdvanced}
                 size="lg"
                 className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 text-lg font-semibold"
               >
-                🎓 Demo as Student
-              </Button>
-              <Button
-                onClick={() => handleDemoLogin("teacher")}
-                size="lg"
-                variant="outline"
-                className="border-purple-500 text-purple-300 hover:bg-purple-500 hover:text-white px-8 py-4 text-lg font-semibold"
-              >
-                👨‍🏫 Demo as Teacher
+                🚀 Access Advanced Auth Screen
               </Button>
             </div>
             

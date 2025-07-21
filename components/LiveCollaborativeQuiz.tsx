@@ -23,6 +23,7 @@ import {
   Mic,
   MicOff
 } from 'lucide-react';
+import AppContext from "@/app";
 
 interface QuizQuestion {
   id: string;
@@ -63,51 +64,8 @@ const LiveCollaborativeQuiz: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
-    const mockSession: LiveQuizSession = {
-      id: '1',
-      title: 'Advanced Calculus Challenge',
-      subject: 'Mathematics',
-      totalQuestions: 10,
-      currentQuestion: 3,
-      timeRemaining: 45,
-      participants: [
-        { id: '1', name: 'Alice Johnson', avatar: '/alice.jpg', score: 850, rank: 1, isCurrentUser: false, isOnline: true },
-        { id: '2', name: 'Bob Smith', avatar: '/bob.jpg', score: 720, rank: 2, isCurrentUser: false, isOnline: true },
-        { id: '3', name: 'You', avatar: '/current.jpg', score: 680, rank: 3, isCurrentUser: true, isOnline: true }
-      ],
-      questions: [
-        {
-          id: '1',
-          question: 'What is the derivative of f(x) = x³ + 2x² - 5x + 3?',
-          options: [
-            '3x² + 4x - 5',
-            '3x² + 4x + 5',
-            '3x² - 4x - 5',
-            '3x² - 4x + 5'
-          ],
-          correctAnswer: 0,
-          timeLimit: 60,
-          points: 100
-        }
-      ],
-      status: 'active'
-    };
-    setSession(mockSession);
-
-    const timer = setInterval(() => {
-      setSession(prev => {
-        if (!prev || prev.timeRemaining <= 0) {
-          clearInterval(timer);
-          return prev;
-        }
-        return {
-          ...prev,
-          timeRemaining: prev.timeRemaining - 1
-        };
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
+    // In a real application, you would fetch the live quiz session data from a server
+    // and use a WebSocket for real-time updates.
   }, []);
 
   const handleAnswerSelect = (answerIndex: number) => {
